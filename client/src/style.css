@@ -1,0 +1,26 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #f5f6f1; color: #1b3831; font: 16px/1.5 system-ui, sans-serif }
+a { color: #176450; font-weight: 600; text-decoration: none }
+a:hover { text-decoration: underline }
+header, li, footer, nav, .filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+header, li { justify-content: space-between }
+header { padding: 18px max(5%, (100% - 860px)/2); background: #193e35 }
+header a { color: white }
+header a:first-child { font-size: 21px }
+main { width: min(90%, 860px); margin: 32px auto; overflow-wrap: anywhere }
+h1 { margin: 0 0 14px }
+nav a { background: #e0ede5; padding: 7px 12px; border-radius: 8px }
+section { background: white; border: 1px solid #dce4df; border-radius: 14px; padding: 20px; margin: 20px 0 }
+select, button { font: inherit; font-size: 14px; padding: 9px; border-radius: 7px; background: white; border: 1px solid #bfcec6; cursor: pointer; max-width: 100% }
+strong { margin-left: auto; font-size: 14px }
+ul { padding: 0; list-style: none; margin-bottom: 0 }
+li { padding: 16px 0; border-top: 1px solid #e1e9e3 }
+li div { flex: 1; min-width: 125px }
+li a, small { font-size: 13px }
+h2 { margin: 2px 0; font-size: 17px }
+span { font-size: 13px; border-radius: 18px; padding: 5px 12px; font-weight: 600 }
+.todo { background: #edf1f7; color: #425676 }
+.doing { background: #fff1c9; color: #81540a }
+.done { background: #d7f3df; color: #15623d }
+footer { justify-content: center; font-size: 14px }
+[role=alert] { color: #a12e1b }
