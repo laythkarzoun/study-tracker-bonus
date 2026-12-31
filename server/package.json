@@ -1,0 +1,9 @@
+{
+  "name": "study-bonus-api",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^9.14.2"
+  }
+}
