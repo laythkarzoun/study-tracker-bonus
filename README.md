@@ -246,4 +246,115 @@ Web Programming still displayed 4 tasks, including Review React Router.
 <!-- RESULTS -->
 ## Section 7 · Docker Compose evidence
 
-Pending the first successful Compose run. The workflow replaces this section with the captured terminal output.
+Verified commit af50e1c4ca74fcd2e41ed9e4b39f7016fa7a509d on Thu Dec 31 19:16:44 UTC 2026. [Workflow run](https://github.com/laythkarzoun/study-tracker-bonus/actions/runs/53023463176)
+
+The curl transcript retains HTTP status lines and response bodies.
+
+~~~text
+$ docker compose ps
+NAME                          IMAGE                       COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+study-tracker-bonus-api-1     study-tracker-bonus-api     "docker-entrypoint.s…"   api       12 seconds ago   Up 6 seconds (healthy)    
+study-tracker-bonus-mongo-1   mongo:8.0                   "docker-entrypoint.s…"   mongo     12 seconds ago   Up 11 seconds (healthy)   27017/tcp
+study-tracker-bonus-nginx-1   study-tracker-bonus-nginx   "/docker-entrypoint.…"   nginx     12 seconds ago   Up Less than a second     0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+$ docker compose exec -T api node seed.js
+Courses: 2
+Tasks: 5
+$ docker compose exec -T api node seed.js
+Courses: 2
+Tasks: 5
+$ curl -sS -i -X GET http://localhost:8080/api/courses
+HTTP/1.1 200 OK
+[{"name":"Database Systems","code":"DB201","createdAt":"2026-12-31T19:14:54.362Z","updatedAt":"2026-12-31T19:14:54.362Z","id":"6b36a9aebc1f53ee49f925bb"},{"name":"Web Programming","code":"WEB101","createdAt":"2026-12-31T19:14:54.358Z","updatedAt":"2026-12-31T19:14:54.358Z","id":"6b36a9aebc1f53ee49f925ba"}]
+
+$ curl -sS -i -X POST http://localhost:8080/api/tasks -H Content-Type:\ application/json --data \{\"title\":
+HTTP/1.1 400 Bad Request
+{"error":{"status":400,"message":"Invalid JSON","details":[]}}
+
+$ curl -sS -i -X GET http://localhost:8080/api/tasks/bad-id
+HTTP/1.1 400 Bad Request
+{"error":{"status":400,"message":"Invalid id","details":[]}}
+
+$ curl -sS -i -X GET http://localhost:8080/api/tasks/000000000000000000000000
+HTTP/1.1 404 Not Found
+{"error":{"status":404,"message":"Task not found","details":[]}}
+
+$ curl -sS -i -X POST http://localhost:8080/api/tasks -H Content-Type:\ application/json --data \{\"title\":\"No\ course\"\,\"course\":\"000000000000000000000000\"\}
+HTTP/1.1 404 Not Found
+{"error":{"status":404,"message":"Course does not exist","details":[]}}
+
+$ curl -sS -i -X POST http://localhost:8080/api/courses -H Content-Type:\ application/json --data \{\"name\":\"X\"\,\"code\":\"SHORT\"\}
+HTTP/1.1 400 Bad Request
+{"error":{"status":400,"message":"Validation failed","details":[{"field":"name","message":"Path `name` (`X`, length 1) is shorter than the minimum allowed length (2)."}]}}
+
+$ curl -sS -i -X POST http://localhost:8080/api/courses -H Content-Type:\ application/json --data \{\"name\":\"Duplicate\"\,\"code\":\"\ web101\ \"\}
+HTTP/1.1 409 Conflict
+{"error":{"status":409,"message":"Duplicate value","details":[{"field":"code","message":"This course code is already in use"}]}}
+
+$ curl -sS -i -X DELETE http://localhost:8080/api/courses/6b36a9aebc1f53ee49f925ba
+HTTP/1.1 409 Conflict
+{"error":{"status":409,"message":"Delete the tasks in this course first","details":[]}}
+
+$ curl -sS -i -X GET http://localhost:8080/api/unknown
+HTTP/1.1 404 Not Found
+{"error":{"status":404,"message":"Cannot GET /api/unknown","details":[]}}
+
+$ curl -sS -i -X GET http://localhost:8080/api/tasks\?limit=51
+HTTP/1.1 400 Bad Request
+{"error":{"status":400,"message":"Invalid pagination","details":[]}}
+
+$ curl -sS -i -X GET http://localhost:8080/api/tasks\?status=late
+HTTP/1.1 400 Bad Request
+{"error":{"status":400,"message":"Invalid status","details":[]}}
+
+$ curl -sS -i -X GET http://localhost:8080/api/tasks\?course=bad
+HTTP/1.1 400 Bad Request
+{"error":{"status":400,"message":"Invalid course id","details":[]}}
+
+$ curl -sS -i -X GET http://localhost:8080/api/tasks\?status=done
+HTTP/1.1 200 OK
+{"items":[{"title":"Draw an ER diagram","course":{"name":"Database Systems","code":"DB201","id":"6b36a9aebc1f53ee49f925bb"},"status":"done","createdAt":"2026-12-31T19:14:54.372Z","updatedAt":"2026-12-31T19:14:54.372Z","id":"6b36a9aebc1f53ee49f925bf"},{"title":"Create a React form","course":{"name":"Web Programming","code":"WEB101","id":"6b36a9aebc1f53ee49f925ba"},"status":"done","createdAt":"2026-12-31T19:14:54.366Z","updatedAt":"2026-12-31T19:14:54.366Z","id":"6b36a9aebc1f53ee49f925bc"}],"page":1,"limit":10,"total":2}
+
+$ curl -sS -i -X GET http://localhost:8080/api/tasks\?course=6b36a9aebc1f53ee49f925ba
+HTTP/1.1 200 OK
+{"items":[{"title":"Review React Router","course":{"name":"Web Programming","code":"WEB101","id":"6b36a9aebc1f53ee49f925ba"},"status":"todo","createdAt":"2026-12-31T19:14:54.370Z","updatedAt":"2026-12-31T19:14:54.370Z","id":"6b36a9aebc1f53ee49f925be"},{"title":"Test the API routes","course":{"name":"Web Programming","code":"WEB101","id":"6b36a9aebc1f53ee49f925ba"},"status":"doing","createdAt":"2026-12-31T19:14:54.369Z","updatedAt":"2026-12-31T19:14:54.369Z","id":"6b36a9aebc1f53ee49f925bd"},{"title":"Create a React form","course":{"name":"Web Programming","code":"WEB101","id":"6b36a9aebc1f53ee49f925ba"},"status":"done","createdAt":"2026-12-31T19:14:54.366Z","updatedAt":"2026-12-31T19:14:54.366Z","id":"6b36a9aebc1f53ee49f925bc"}],"page":1,"limit":10,"total":3}
+
+$ curl -sS -i -X GET http://localhost:8080/api/tasks\?page=2\&limit=2
+HTTP/1.1 200 OK
+{"items":[{"title":"Review React Router","course":{"name":"Web Programming","code":"WEB101","id":"6b36a9aebc1f53ee49f925ba"},"status":"todo","createdAt":"2026-12-31T19:14:54.370Z","updatedAt":"2026-12-31T19:14:54.370Z","id":"6b36a9aebc1f53ee49f925be"},{"title":"Test the API routes","course":{"name":"Web Programming","code":"WEB101","id":"6b36a9aebc1f53ee49f925ba"},"status":"doing","createdAt":"2026-12-31T19:14:54.369Z","updatedAt":"2026-12-31T19:14:54.369Z","id":"6b36a9aebc1f53ee49f925bd"}],"page":2,"limit":2,"total":5}
+
+$ curl -sS -i -X POST http://localhost:8080/api/tasks -H Content-Type:\ application/json --data \{\"title\":\"Check\ persistence\"\,\"course\":\"6b36a9aebc1f53ee49f925ba\"\}
+HTTP/1.1 201 Created
+{"title":"Check persistence","course":{"name":"Web Programming","code":"WEB101","id":"6b36a9aebc1f53ee49f925ba"},"status":"todo","createdAt":"2026-12-31T19:14:54.993Z","updatedAt":"2026-12-31T19:14:54.993Z","id":"6b36a9ae99a0d064d980e574"}
+
+$ curl -sS -i -X PATCH http://localhost:8080/api/tasks/6b36a9ae99a0d064d980e574 -H Content-Type:\ application/json --data \{\"status\":\"late\"\}
+HTTP/1.1 400 Bad Request
+{"error":{"status":400,"message":"Validation failed","details":[{"field":"status","message":"`late` is not a valid enum value for path `status`."}]}}
+
+$ curl -sS -i -X PATCH http://localhost:8080/api/tasks/6b36a9ae99a0d064d980e574 -H Content-Type:\ application/json --data \{\"status\":\"doing\"\}
+HTTP/1.1 200 OK
+{"title":"Check persistence","course":{"name":"Web Programming","code":"WEB101","id":"6b36a9aebc1f53ee49f925ba"},"status":"doing","createdAt":"2026-12-31T19:14:54.993Z","updatedAt":"2026-12-31T19:14:55.039Z","id":"6b36a9ae99a0d064d980e574"}
+
+$ docker compose down
+$ docker compose up -d
+$ curl -sS -i -X GET http://localhost:8080/api/tasks/6b36a9ae99a0d064d980e574
+HTTP/1.1 200 OK
+{"title":"Check persistence","course":{"name":"Web Programming","code":"WEB101","id":"6b36a9aebc1f53ee49f925ba"},"status":"doing","createdAt":"2026-12-31T19:14:54.993Z","updatedAt":"2026-12-31T19:14:55.039Z","id":"6b36a9ae99a0d064d980e574"}
+
+The named volume kept the same task. docker compose down -v would also have removed that volume and its data.
+$ python3 checks/refresh.py http://localhost:8080/courses/6b36a9aebc1f53ee49f925ba
+Reloaded http://localhost:8080/courses/6b36a9aebc1f53ee49f925ba in Chromium. HTTP 200
+Web Programming still displayed 4 tasks, including Review React Router.
+$ docker compose stop api
+$ curl -sS -o /dev/null -w "%{http_code}" http://localhost:8080/api/tasks
+504
+$ docker compose start api
+nginx timed out waiting for the unavailable API upstream.
+$ docker compose exec -T mongo mongosh --quiet study_bonus --eval db.tasks.countDocuments\(\{\}\)
+MongoServerError: Command aggregate requires authentication
+$ docker compose exec -T mongo sh -c mongosh\ --quiet\ study_bonus\ --authenticationDatabase\ admin\ -u\ \"\$MONGO_INITDB_ROOT_USERNAME\"\ -p\ \"\$MONGO_INITDB_ROOT_PASSWORD\"\ --eval\ \"db.tasks.countDocuments\(\{\}\)\"
+6
+$ curl -sS -i -X DELETE http://localhost:8080/api/tasks/6b36a9ae99a0d064d980e574
+HTTP/1.1 204 No Content
+
+
+~~~
