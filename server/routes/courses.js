@@ -1,3 +1,4 @@
+import { courseWrite } from './courseWrites.js'
 import { Router } from 'express'
 import Course from '../models/Course.js'
 import Task from '../models/Task.js'
@@ -51,10 +52,12 @@ router.patch('/:id', async (req, res) => {
 })
 
 router.delete('/:id', async (req, res) => {
-  const course = await getCourse(req.params.id)
-  const hasTasks = await Task.exists({ course: course.id })
-  if (hasTasks) throw new HttpError(409, 'Delete the tasks in this course first')
-  await course.deleteOne()
+  await courseWrite(async () => {
+    const course = await getCourse(req.params.id)
+    const hasTasks = await Task.exists({ course: course.id })
+    if (hasTasks) throw new HttpError(409, 'Delete the tasks in this course first')
+    await course.deleteOne()
+  })
   res.status(204).end()
 })
 
